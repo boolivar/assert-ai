@@ -1,6 +1,6 @@
 [versions]
 assertj = "3.27.7"
-axion-plugin = "1.21.4"
+axion-plugin = "1.21.5"
 checkstyle = "14.1.0"
 errorprone = "2.50.0"
 errorprone-plugin = "5.2.0"
