@@ -22,6 +22,12 @@ class OpenAiPromptCompletionTest {
     private final OpenAiPromptCompletion completion = new OpenAiPromptCompletion(client, "gpt5");
 
     @Test
+    void testDefault() {
+        assertThat(PromptCompletion.ofConfig(AssertAiConfig.builder().model("T-100").apiKey("Connor").build()))
+            .isInstanceOf(OpenAiPromptCompletion.class);
+    }
+
+    @Test
     void testCompletion() {
         var request = ChatCompletionCreateParams.builder()
             .addSystemMessage("You are a helpful assistant")
