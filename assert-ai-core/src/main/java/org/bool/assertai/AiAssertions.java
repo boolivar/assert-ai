@@ -8,7 +8,11 @@ public final class AiAssertions {
     }
 
     public static AiAssertionFactory withConfig(AssertAiConfig config) {
-        return new AiAssertionFactory(new PromptTemplateEvaluator(OpenAiAssertionEvaluator.ofConfig(config)));
+        PromptCompletion completion = PromptCompletion.ofConfig(config);
+        OpenAiAssertionEvaluator assertionEvaluator = config.getSystemPrompt() != null
+            ? new OpenAiAssertionEvaluator(completion, config.getSystemPrompt())
+            : new OpenAiAssertionEvaluator(completion);
+        return new AiAssertionFactory(new PromptTemplateEvaluator(assertionEvaluator));
     }
 
     public static ContextualAiAssertions givenContext(String context1, String... context) {

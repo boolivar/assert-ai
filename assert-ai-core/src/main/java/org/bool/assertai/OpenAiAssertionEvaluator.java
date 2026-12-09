@@ -14,13 +14,6 @@ public class OpenAiAssertionEvaluator implements AiAssertionEvaluator {
 
     private final String systemPrompt;
 
-    public static OpenAiAssertionEvaluator ofConfig(AssertAiConfig config) {
-        PromptCompletion completion = OpenAiPromptCompletion.ofConfig(config);
-        return config.getSystemPrompt() != null
-            ? new OpenAiAssertionEvaluator(completion, config.getSystemPrompt())
-            : new OpenAiAssertionEvaluator(completion);
-    }
-
     public OpenAiAssertionEvaluator(PromptCompletion completion) {
         this(completion, LOCAL_RESOURCE_LOADER.loadResource("system.prompt"));
     }
