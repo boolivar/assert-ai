@@ -14,7 +14,9 @@ class DefaultAssertionEvaluatorTest {
 
     @CsvSource({
         "yes,true",
-        "no,false"
+        "no,false",
+        "YES ,true",
+        "  No,false",
     })
     @ParameterizedTest
     void testEvaluate(String result, boolean evaluation) {
