@@ -8,24 +8,22 @@ import com.openai.models.chat.completions.ChatCompletionCreateParams;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
-import static java.util.Objects.requireNonNull;
-
-final class OpenAiPromptCompletion implements PromptCompletion {
+public class OpenAiPromptCompletion implements PromptCompletion {
 
     private final OpenAIClient client;
 
     private final String model;
 
-    OpenAiPromptCompletion(OpenAIClient client, String model) {
-        this.client = requireNonNull(client, "OpenAIClient");
-        this.model = requireNonNull(model, "model").trim();
-    }
-
-    OpenAiPromptCompletion(AssertAiConfig config) {
-        this(OpenAIOkHttpClient.builder().fromEnv()
+    public static OpenAiPromptCompletion ofConfig(AssertAiConfig config) {
+        return new OpenAiPromptCompletion(OpenAIOkHttpClient.builder().fromEnv()
             .baseUrl(Optional.ofNullable(config.getUrl()))
             .apiKey(Optional.ofNullable(config.getApiKey()))
-            .build(), config.getModel());
+            .build(), config.getModel().trim());
+    }
+
+    public OpenAiPromptCompletion(OpenAIClient client, String model) {
+        this.client = client;
+        this.model = model;
     }
 
     @Override

@@ -1,6 +1,6 @@
 package org.bool.assertai;
 
-interface PromptCompletion {
+public interface PromptCompletion {
 
     String complete(String systemPrompt, String input);
 }

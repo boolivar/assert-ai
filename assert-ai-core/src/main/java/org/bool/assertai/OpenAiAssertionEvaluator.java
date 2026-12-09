@@ -1,10 +1,6 @@
 package org.bool.assertai;
 
-import com.openai.client.OpenAIClient;
-
 import java.util.regex.Pattern;
-
-import static java.util.Objects.requireNonNull;
 
 public class OpenAiAssertionEvaluator implements AiAssertionEvaluator {
 
@@ -18,24 +14,20 @@ public class OpenAiAssertionEvaluator implements AiAssertionEvaluator {
 
     private final String systemPrompt;
 
-    public OpenAiAssertionEvaluator(String model, OpenAIClient client) {
-        this(model, client, LOCAL_RESOURCE_LOADER.loadResource("system.prompt"));
+    public static OpenAiAssertionEvaluator ofConfig(AssertAiConfig config) {
+        PromptCompletion completion = OpenAiPromptCompletion.ofConfig(config);
+        return config.getSystemPrompt() != null
+            ? new OpenAiAssertionEvaluator(completion, config.getSystemPrompt())
+            : new OpenAiAssertionEvaluator(completion);
     }
 
-    public OpenAiAssertionEvaluator(String model, OpenAIClient client, String systemPrompt) {
-        this(new OpenAiPromptCompletion(client, model), requireNonNull(systemPrompt, "systemPrompt"));
+    public OpenAiAssertionEvaluator(PromptCompletion completion) {
+        this(completion, LOCAL_RESOURCE_LOADER.loadResource("system.prompt"));
     }
 
-    private OpenAiAssertionEvaluator(PromptCompletion completion, String systemPrompt) {
+    public OpenAiAssertionEvaluator(PromptCompletion completion, String systemPrompt) {
         this.completion = completion;
         this.systemPrompt = systemPrompt;
-    }
-
-    public static OpenAiAssertionEvaluator ofConfig(AssertAiConfig config) {
-        PromptCompletion completion = new OpenAiPromptCompletion(config);
-        String systemPrompt = config.getSystemPrompt();
-        return new OpenAiAssertionEvaluator(completion,
-            systemPrompt == null ? LOCAL_RESOURCE_LOADER.loadResource("system.prompt") : systemPrompt);
     }
 
     @Override
