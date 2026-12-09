@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class OpenAiPromptCompletionLlmIntegrationTest extends LlmIntegration {
 
-    private final OpenAiAssertionEvaluator evaluator = new OpenAiAssertionEvaluator(OpenAiPromptCompletion.ofConfig(TEST_CONFIG));
+    private final DefaultAssertionEvaluator evaluator = new DefaultAssertionEvaluator(OpenAiPromptCompletion.ofConfig(TEST_CONFIG));
 
     @Test
     void testQuestionEvaluation() {

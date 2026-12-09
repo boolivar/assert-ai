@@ -2,9 +2,9 @@ package org.bool.assertai;
 
 import java.util.regex.Pattern;
 
-public class OpenAiAssertionEvaluator implements AiAssertionEvaluator {
+public class DefaultAssertionEvaluator implements AiAssertionEvaluator {
 
-    private static final ResourceLoader LOCAL_RESOURCE_LOADER = new ResourceLoader(OpenAiAssertionEvaluator.class);
+    private static final ResourceLoader LOCAL_RESOURCE_LOADER = new ResourceLoader(DefaultAssertionEvaluator.class);
 
     private static final Pattern YES = Pattern.compile("\\W*yes\\W*", Pattern.CASE_INSENSITIVE);
 
@@ -14,11 +14,11 @@ public class OpenAiAssertionEvaluator implements AiAssertionEvaluator {
 
     private final String systemPrompt;
 
-    public OpenAiAssertionEvaluator(PromptCompletion completion) {
+    public DefaultAssertionEvaluator(PromptCompletion completion) {
         this(completion, LOCAL_RESOURCE_LOADER.loadResource("system.prompt"));
     }
 
-    public OpenAiAssertionEvaluator(PromptCompletion completion, String systemPrompt) {
+    public DefaultAssertionEvaluator(PromptCompletion completion, String systemPrompt) {
         this.completion = completion;
         this.systemPrompt = systemPrompt;
     }

@@ -6,11 +6,11 @@ import org.junit.jupiter.params.provider.CsvSource;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.*;
 
-class OpenAiAssertionEvaluatorTest {
+class DefaultAssertionEvaluatorTest {
 
     private final PromptCompletion completion = mock(PromptCompletion.class);
 
-    private final OpenAiAssertionEvaluator evaluator = new OpenAiAssertionEvaluator(completion, "Give a verdict");
+    private final DefaultAssertionEvaluator evaluator = new DefaultAssertionEvaluator(completion, "Give a verdict");
 
     @CsvSource({
         "yes,true",
