@@ -158,3 +158,27 @@ Use `AssertAiConfig.builder()` to start with an empty configuration. Its builder
 Each assertion asks the evaluator model for a yes/no verdict. A model may recognize that “30 days from purchase” is relevant yet overlook that the policy counts from *delivery*. Try your chosen evaluator on correct answers and near misses for the assertions you use. Changing the evaluator or its version can change the result for the same reply, even at temperature zero.
 
 A verdict that fails the assertion raises `AssertionError`. If the evaluator replies with an explanation instead of a yes/no verdict, the evaluation raises `IllegalStateException`.
+
+## Calibrating your judge
+
+Use the built-in calibration to check your judge with a synthetic return policy and a mix of correct, incorrect, and incomplete replies. Copy the same JUnit test method used in this repository:
+
+```java
+import org.bool.assertai.Calibration;
+import org.junit.jupiter.api.Test;
+
+import static org.bool.assertai.AiAssertions.assertAi;
+
+@Test
+void testCalibration() {
+    Calibration.run(assertAi());
+}
+```
+
+`assertAi()` uses the default configuration, just like `assertAiThat(...)`. If your tests use `AiAssertions.withConfig(...)`, pass that factory instead. The calibration makes eight judge calls and reports both unexpected verdicts and evaluation errors. It runs only when you call it; you can tag it to run it separately when selecting or changing a judge.
+
+To run the same test from this repository with a judge configured:
+
+```sh
+./gradlew -PtestTags=judge-calibration :assert-ai-core:test
+```
