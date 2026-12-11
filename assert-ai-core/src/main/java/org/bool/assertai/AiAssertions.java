@@ -12,7 +12,11 @@ public final class AiAssertions {
         DefaultAssertionEvaluator assertionEvaluator = config.getSystemPrompt() != null
             ? new DefaultAssertionEvaluator(completion, config.getSystemPrompt())
             : new DefaultAssertionEvaluator(completion);
-        return new AiAssertionFactory(new PromptTemplateEvaluator(assertionEvaluator));
+        return withAssertionEvaluator(assertionEvaluator);
+    }
+
+    public static AiAssertionFactory withAssertionEvaluator(AiAssertionEvaluator evaluator) {
+        return new AiAssertionFactory(new PromptTemplateEvaluator(evaluator));
     }
 
     public static ContextualAiAssertions givenContext(String context1, String... context) {
