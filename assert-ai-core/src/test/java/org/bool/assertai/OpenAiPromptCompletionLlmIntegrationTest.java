@@ -4,9 +4,9 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class OpenAiAssertionEvaluatorLlmIntegrationTest extends LlmIntegration {
+class OpenAiPromptCompletionLlmIntegrationTest extends LlmIntegration {
 
-    private final OpenAiAssertionEvaluator evaluator = OpenAiAssertionEvaluator.ofConfig(TEST_CONFIG);
+    private final DefaultAssertionEvaluator evaluator = new DefaultAssertionEvaluator(OpenAiPromptCompletion.ofConfig(TEST_CONFIG));
 
     @Test
     void testQuestionEvaluation() {
