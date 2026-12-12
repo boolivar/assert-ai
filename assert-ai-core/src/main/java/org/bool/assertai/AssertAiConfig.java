@@ -21,11 +21,14 @@ public class AssertAiConfig {
 
     private final String systemPrompt;
 
+    private final Integer maxCompletionTokens;
+
     AssertAiConfig(Builder builder) {
         this.model = builder.model;
         this.url = builder.url;
         this.apiKey = builder.apiKey;
         this.systemPrompt = builder.systemPrompt;
+        this.maxCompletionTokens = builder.maxCompletionTokens;
     }
 
     public static Builder builder() {
@@ -33,7 +36,8 @@ public class AssertAiConfig {
     }
 
     public Builder configure() {
-        return builder().model(model).url(url).apiKey(apiKey).systemPrompt(systemPrompt);
+        return builder().model(model).url(url).apiKey(apiKey).systemPrompt(systemPrompt)
+            .maxCompletionTokens(maxCompletionTokens);
     }
 
     public String getModel() {
@@ -50,6 +54,10 @@ public class AssertAiConfig {
 
     public String getSystemPrompt() {
         return systemPrompt;
+    }
+
+    public Integer getMaxCompletionTokens() {
+        return maxCompletionTokens;
     }
 
     static AssertAiConfig load() {
@@ -79,8 +87,11 @@ public class AssertAiConfig {
             apiKey = String.join("", letters);
         }
         String systemPrompt = resolve("systemPrompt", properties);
+        String maxCompletionTokens = resolve("maxCompletionTokens", properties);
 
-        return builder().model(model).url(url).apiKey(apiKey).systemPrompt(systemPrompt).build();
+        return builder().model(model).url(url).apiKey(apiKey).systemPrompt(systemPrompt)
+            .maxCompletionTokens(maxCompletionTokens != null ? Integer.parseInt(maxCompletionTokens) : null)
+            .build();
     }
 
     private static String resolve(String key, Properties properties) {
@@ -102,6 +113,8 @@ public class AssertAiConfig {
 
         private String systemPrompt;
 
+        private Integer maxCompletionTokens;
+
         Builder() {
         }
 
@@ -122,6 +135,11 @@ public class AssertAiConfig {
 
         public Builder systemPrompt(String systemPrompt) {
             this.systemPrompt = systemPrompt;
+            return this;
+        }
+
+        public Builder maxCompletionTokens(Integer maxCompletionTokens) {
+            this.maxCompletionTokens = maxCompletionTokens;
             return this;
         }
 

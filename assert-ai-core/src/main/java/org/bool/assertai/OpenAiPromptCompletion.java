@@ -9,9 +9,13 @@ import java.util.NoSuchElementException;
 
 public class OpenAiPromptCompletion implements PromptCompletion {
 
+    private static final int DEFAULT_MAX_COMPLETION_TOKENS = 4096;
+
     private final OpenAIClient client;
 
     private final String model;
+
+    private final int maxCompletionTokens;
 
     public static OpenAiPromptCompletion ofConfig(AssertAiConfig config) {
         OpenAIOkHttpClient.Builder builder = OpenAIOkHttpClient.builder().fromEnv();
@@ -21,12 +25,20 @@ public class OpenAiPromptCompletion implements PromptCompletion {
         if (config.getApiKey() != null) {
             builder.apiKey(config.getApiKey());
         }
-        return new OpenAiPromptCompletion(builder.build(), config.getModel().trim());
+        String model = config.getModel().trim();
+        return config.getMaxCompletionTokens() != null && config.getMaxCompletionTokens() > 0
+            ? new OpenAiPromptCompletion(builder.build(), model, config.getMaxCompletionTokens())
+            : new OpenAiPromptCompletion(builder.build(), model);
     }
 
     public OpenAiPromptCompletion(OpenAIClient client, String model) {
+        this(client, model, DEFAULT_MAX_COMPLETION_TOKENS);
+    }
+
+    public OpenAiPromptCompletion(OpenAIClient client, String model, int maxCompletionTokens) {
         this.client = client;
         this.model = model;
+        this.maxCompletionTokens = maxCompletionTokens;
     }
 
     @Override
@@ -35,6 +47,7 @@ public class OpenAiPromptCompletion implements PromptCompletion {
             .addSystemMessage(systemPrompt)
             .addUserMessage(input)
             .model(model)
+            .maxCompletionTokens(maxCompletionTokens)
             .temperature(0)
             .build();
 
