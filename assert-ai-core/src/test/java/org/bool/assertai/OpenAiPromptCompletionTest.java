@@ -33,6 +33,7 @@ class OpenAiPromptCompletionTest {
             .addSystemMessage("You are a helpful assistant")
             .addUserMessage("Is the sky blue?")
             .model("gpt5")
+            .maxCompletionTokens(4096)
             .temperature(0)
             .build();
 
