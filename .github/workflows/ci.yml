@@ -1,31 +1,163 @@
 name: CI
-on: push
+on:
+  push:
+    branches-ignore:
+      - gh-pages
+      - release-please--branches--*
+  workflow_dispatch:
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+env:
+  BUILD_JDK_VERSION: '25'
+  BUILD_JDK_DISTRIBUTION: 'temurin'
+  RUN_SONAR: ${{ !startsWith(github.head_ref || github.ref_name, 'dependabot/') && 'yes' || '' }}
 jobs:
   build:
+    if: ${{ ! (startsWith(github.event.head_commit.message, 'chore:') || startsWith(github.event.head_commit.message, 'docs')) }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
-    - uses: actions/checkout@v4
-    - name: Set up JDK 17
-      uses: actions/setup-java@v4
+    - uses: actions/checkout@v7
       with:
-        java-version: '17'
-        distribution: 'temurin'
+        fetch-depth: 0
+        persist-credentials: false
+
+    - name: Set up JDK
+      uses: actions/setup-java@v6
+      with:
+        java-version: ${{ env.BUILD_JDK_VERSION }}
+        distribution: ${{ env.BUILD_JDK_DISTRIBUTION }}
+
     - name: Setup Gradle
-      uses: gradle/actions/setup-gradle@v4
+      uses: gradle/actions/setup-gradle@v6
+
+    - name: Set up JDK 8
+      id: jdk8
+      uses: actions/setup-java@v6
+      with:
+        java-version: '8'
+        distribution: ${{ env.BUILD_JDK_DISTRIBUTION }}
+        set-default: false
+
+    - name: Cache SonarQube packages
+      if: ${{ env.RUN_SONAR }}
+      uses: actions/cache@v6
+      with:
+        path: ~/.sonar/cache
+        key: ${{ runner.os }}-sonar
+        restore-keys: ${{ runner.os }}-sonar
+
+    - uses: SonarSource/sonarqube-auth-action@v1
+      if: ${{ env.RUN_SONAR }}
+
     - name: Run Gradle checks
-      run: ./gradlew check
+      run: >-
+        ./gradlew --stacktrace
+        '-PpmdAuxClasspath=${{ steps.jdk8.outputs.path }}/jre/lib/rt.jar'
+        -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
+        -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
+        ${{ env.RUN_SONAR && 'check sonar' || 'check' }}
+
     - name: Upload test reports
       if: ${{ !cancelled() }}
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: reports
         path: '**/build/reports/**/*'
+
+  integration:
+    needs: build
+    if: ${{ !startsWith(github.ref_name, 'dependabot/') }}
+    name: ${{ matrix.suite }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [llama, qwen, openrouter]
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+
+    - name: Set up JDK
+      uses: actions/setup-java@v6
+      with:
+        java-version: ${{ env.BUILD_JDK_VERSION }}
+        distribution: ${{ env.BUILD_JDK_DISTRIBUTION }}
+
+    - name: Setup Gradle
+      uses: gradle/actions/setup-gradle@v6
+      with:
+        cache-read-only: true
+
+    - name: Run Ollama llama integration tests
+      if: matrix.suite == 'llama'
+      run: ./gradlew --stacktrace -PtestTags=llm-integration '-Dassert-ai.model=${{ vars.LLAMA_MODEL }}' test
+
+    - name: Run Ollama qwen integration tests
+      if: matrix.suite == 'qwen'
+      run: ./gradlew --stacktrace -PtestTags=llm-integration '-Dassert-ai.model=${{ vars.QWEN_MODEL }}' test
+
+    - name: Run OpenRouter integration tests
+      if: matrix.suite == 'openrouter'
+      env:
+        ASSERT_AI_URL: https://openrouter.ai/api/v1
+        ASSERT_AI_APIKEY: ${{ secrets.OPENROUTER_API_KEY }}
+      run: ./gradlew --stacktrace -PtestTags=llm-integration '-Dassert-ai.model=${{ vars.OPENROUTER_MODEL }}' test
+
+    - name: Upload test reports
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ matrix.suite }}-reports
+        path: '**/build/reports/**/*'
+
+  release:
+    needs: [build, integration]
+    if: ${{ github.event_name == 'push' && (github.ref_name == 'master' || startsWith(github.ref_name, 'release/')) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
     - name: Release please
       id: release
-      if: ${{ github.ref_name == 'master' || startsWith(github.ref_name, 'release/') }}
-      uses: google-github-actions/release-please-action@v4
+      uses: googleapis/release-please-action@v5
       with:
         target-branch: ${{ github.ref_name }}
+
+  publish:
+    needs: release
+    if: ${{ needs.release.outputs.release_created }}
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        ref: refs/tags/${{ needs.release.outputs.tag_name }}
+        fetch-depth: 0
+        persist-credentials: false
+
+    - name: Set up JDK
+      uses: actions/setup-java@v6
+      with:
+        java-version: ${{ env.BUILD_JDK_VERSION }}
+        distribution: ${{ env.BUILD_JDK_DISTRIBUTION }}
+
+    - name: Setup Gradle
+      uses: gradle/actions/setup-gradle@v6
+
+    - name: Upload to Central Portal
+      env:
+        ORG_GRADLE_PROJECT_sonatypeSigningKey: ${{ secrets.GPG_KEY }}
+        ORG_GRADLE_PROJECT_sonatypeSigningSecret: ${{ secrets.GPG_SECRET }}
+        ORG_GRADLE_PROJECT_sonatypeMavenCentralUser: ${{ secrets.SONATYPE_USER }}
+        ORG_GRADLE_PROJECT_sonatypeMavenCentralPassword: ${{ secrets.SONATYPE_PASSWORD }}
+      run: ./gradlew --stacktrace -x check publishToSonatype

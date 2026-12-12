@@ -1,10 +1,10 @@
 plugins {
-    id("java-conventions")
-    `java-library`
+    id("java-library-conventions")
 }
 
+description = "assert-ai core module"
+
 dependencies {
-    implementation(libs.openai.java)
-    testImplementation(libs.bundles.testing)
-    testRuntimeOnly(libs.bundles.testing.runtime)
+    api(libs.openai.java)
+    testImplementation(libs.bundles.testcontainers)
 }

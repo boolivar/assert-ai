@@ -7,33 +7,42 @@ plugins {
 }
 
 java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
-    }
     withJavadocJar()
     withSourcesJar()
 }
 
-tasks.withType<Javadoc>().configureEach {
-    options {
-        this as CoreJavadocOptions
-        addBooleanOption("Xdoclint:none", true)
+tasks {
+    named<JavaCompile>("compileJava") {
+        options.release = 8
     }
-}
-
-tasks.named<Test>("test") {
-    useJUnitPlatform()
-    finalizedBy("jacocoTestReport")
-}
-
-tasks.named<JacocoReport>("jacocoTestReport") {
-    reports {
-        xml.required = true
+    named<Test>("test") {
+        providers.systemProperty("assert-ai.model").orNull?.let {
+            systemProperty("assert-ai.model", it)
+        }
+        useJUnitPlatform() {
+            providers.gradleProperty("testTags").orNull?.let {
+                includeTags(it)
+            }
+        }
+        jvmArgumentProviders.add(objects.newInstance<JavaAgentArgumentProvider>().apply {
+            agentJar.from(mockitoAgent)
+        })
+        finalizedBy("jacocoTestReport")
     }
-}
-
-tasks.named("jar") {
-    dependsOn("check")
+    withType<Javadoc>().configureEach {
+        options {
+            this as CoreJavadocOptions
+            addBooleanOption("Xdoclint:none", true)
+        }
+    }
+    named<JacocoReport>("jacocoTestReport") {
+        reports {
+            xml.required = true
+        }
+    }
+    named("jar") {
+        dependsOn("check")
+    }
 }
 
 checkstyle {
@@ -47,22 +56,35 @@ pmd {
     toolVersion = net.sourceforge.pmd.PMDVersion.VERSION
 }
 
-tasks.named<Pmd>("pmdTest") {
-    ruleSets = listOf("test-ruleset.xml")
-}
-
-tasks.withType<Pmd>().configureEach {
-    pmdClasspath += files("$rootDir/gradle/config/pmd")
+tasks {
+    named<Pmd>("pmdMain") {
+        providers.gradleProperty("pmdAuxClasspath").orNull?.takeIf { it.isNotEmpty() }?.let {
+            classpath = files(it) + (classpath ?: files())
+        }
+    }
+    named<Pmd>("pmdTest") {
+        ruleSets = listOf("test-ruleset.xml")
+    }
+    withType<Pmd>().configureEach {
+        pmdClasspath += files("$rootDir/gradle/config/pmd")
+    }
 }
 
 spotbugs {
     omitVisitors = listOf("FindReturnRef")
+    excludeFilter = file("$rootDir/gradle/config/spotbugs/exclude.xml")
 }
 
 repositories {
     mavenCentral()
 }
 
-dependencies {
+val libs = the<VersionCatalogsExtension>().named("libs")
+val mockitoAgent = configurations.create("mockitoAgent")
 
+dependencies {
+    testImplementation(platform(libs.findLibrary("mockito.bom").get()))
+    testImplementation(libs.findBundle("testing").get())
+    testRuntimeOnly(libs.findBundle("testing.runtime").get())
+    mockitoAgent("${libs.findLibrary("mockito.core").get().get()}:${libs.findVersion("mockito").get()}@jar")
 }
