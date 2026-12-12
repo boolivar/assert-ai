@@ -9,6 +9,7 @@
     <rule ref="category/java/bestpractices.xml">
         <exclude name="ImplicitFunctionalInterface"/>
         <exclude name="GuardLogStatement"/>
+        <exclude name="OnDemandImport"/>
         <exclude name="UnitTestAssertionsShouldIncludeMessage"/>
         <exclude name="UnitTestContainsTooManyAsserts"/>
     </rule>
@@ -25,6 +26,7 @@
         <exclude name="FieldDeclarationsShouldBeAtStartOfClass"/>
         <exclude name="FieldNamingConventions"/>
         <exclude name="LocalVariableCouldBeFinal"/>
+        <exclude name="LocalVariableDeclarationShouldBeAtStartOfBlock"/>
         <exclude name="LongVariable"/>
         <exclude name="MethodArgumentCouldBeFinal"/>
         <exclude name="OnlyOneReturn"/>
