@@ -6,7 +6,6 @@ import com.openai.models.chat.completions.ChatCompletion;
 import com.openai.models.chat.completions.ChatCompletionCreateParams;
 
 import java.util.NoSuchElementException;
-import java.util.Optional;
 
 public class OpenAiPromptCompletion implements PromptCompletion {
 
@@ -15,10 +14,14 @@ public class OpenAiPromptCompletion implements PromptCompletion {
     private final String model;
 
     public static OpenAiPromptCompletion ofConfig(AssertAiConfig config) {
-        return new OpenAiPromptCompletion(OpenAIOkHttpClient.builder().fromEnv()
-            .baseUrl(Optional.ofNullable(config.getUrl()))
-            .apiKey(Optional.ofNullable(config.getApiKey()))
-            .build(), config.getModel().trim());
+        OpenAIOkHttpClient.Builder builder = OpenAIOkHttpClient.builder().fromEnv();
+        if (config.getUrl() != null) {
+            builder.baseUrl(config.getUrl());
+        }
+        if (config.getApiKey() != null) {
+            builder.apiKey(config.getApiKey());
+        }
+        return new OpenAiPromptCompletion(builder.build(), config.getModel().trim());
     }
 
     public OpenAiPromptCompletion(OpenAIClient client, String model) {
