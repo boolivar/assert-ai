@@ -15,7 +15,7 @@ public class OpenAiPromptCompletion implements PromptCompletion {
 
     private final String model;
 
-    private final int maxCompletionTokens;
+    private final long maxCompletionTokens;
 
     public static OpenAiPromptCompletion ofConfig(AssertAiConfig config) {
         OpenAIOkHttpClient.Builder builder = OpenAIOkHttpClient.builder().fromEnv();
@@ -35,7 +35,7 @@ public class OpenAiPromptCompletion implements PromptCompletion {
         this(client, model, DEFAULT_MAX_COMPLETION_TOKENS);
     }
 
-    public OpenAiPromptCompletion(OpenAIClient client, String model, int maxCompletionTokens) {
+    public OpenAiPromptCompletion(OpenAIClient client, String model, long maxCompletionTokens) {
         this.client = client;
         this.model = model;
         this.maxCompletionTokens = maxCompletionTokens;

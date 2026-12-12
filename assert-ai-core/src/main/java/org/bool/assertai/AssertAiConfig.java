@@ -21,7 +21,7 @@ public class AssertAiConfig {
 
     private final String systemPrompt;
 
-    private final Integer maxCompletionTokens;
+    private final Long maxCompletionTokens;
 
     AssertAiConfig(Builder builder) {
         this.model = builder.model;
@@ -56,7 +56,7 @@ public class AssertAiConfig {
         return systemPrompt;
     }
 
-    public Integer getMaxCompletionTokens() {
+    public Long getMaxCompletionTokens() {
         return maxCompletionTokens;
     }
 
@@ -90,7 +90,7 @@ public class AssertAiConfig {
         String maxCompletionTokens = resolve("maxCompletionTokens", properties);
 
         return builder().model(model).url(url).apiKey(apiKey).systemPrompt(systemPrompt)
-            .maxCompletionTokens(maxCompletionTokens != null ? Integer.parseInt(maxCompletionTokens) : null)
+            .maxCompletionTokens(maxCompletionTokens != null ? Long.parseLong(maxCompletionTokens) : null)
             .build();
     }
 
@@ -113,7 +113,7 @@ public class AssertAiConfig {
 
         private String systemPrompt;
 
-        private Integer maxCompletionTokens;
+        private Long maxCompletionTokens;
 
         Builder() {
         }
@@ -138,7 +138,7 @@ public class AssertAiConfig {
             return this;
         }
 
-        public Builder maxCompletionTokens(Integer maxCompletionTokens) {
+        public Builder maxCompletionTokens(Long maxCompletionTokens) {
             this.maxCompletionTokens = maxCompletionTokens;
             return this;
         }
