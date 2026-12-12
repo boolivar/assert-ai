@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/boolivar/assert-ai/compare/0.1.0...0.2.0) (2026-12-12)
+
+
+### Features
+
+* PromptCompletion interface ([#17](https://github.com/boolivar/assert-ai/issues/17)) ([6ea46d6](https://github.com/boolivar/assert-ai/commit/6ea46d649c305e03c52771dc72c511f6390dd660))
+
+
+### Bug Fixes
+
+* skip junixsocket-core artifact resolution ([#18](https://github.com/boolivar/assert-ai/issues/18)) ([a551a98](https://github.com/boolivar/assert-ai/commit/a551a983c1c2ccad2bc3b17b5e3b9029e206c6d0))
+
 ## 0.1.0 (2026-11-28)
 
 
