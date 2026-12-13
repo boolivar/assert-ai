@@ -29,28 +29,30 @@ class OpenAiPromptCompletionTest {
 
     @CsvSource({
         ",4096",
-        "4096,4096",
-        "8192,8192"
+        "8192,8192",
+        "0,",
+        "-1,"
     })
     @ParameterizedTest
-    void testCompletion(Long cfg, long expected) {
+    void testCompletion(Long cfgMaxTokens, Long expectedMaxTokens) {
         var request = ChatCompletionCreateParams.builder()
             .addSystemMessage("You are a helpful assistant")
             .addUserMessage("Is the sky blue?")
             .model("gpt5")
-            .maxCompletionTokens(expected)
-            .temperature(0)
-            .build();
+            .temperature(0);
+        if (expectedMaxTokens != null) {
+            request.maxCompletionTokens(expectedMaxTokens);
+        }
 
-        given(client.chat().completions().create(request))
+        given(client.chat().completions().create(request.build()))
             .willReturn(response);
         given(response.choices())
             .willReturn(List.of(choice));
         given(choice.message().content())
             .willReturn(Optional.of("Yes"));
 
-        OpenAiPromptCompletion completion = cfg != null
-            ? new OpenAiPromptCompletion(client, "gpt5", cfg)
+        OpenAiPromptCompletion completion = cfgMaxTokens != null
+            ? new OpenAiPromptCompletion(client, "gpt5", cfgMaxTokens)
             : new OpenAiPromptCompletion(client, "gpt5");
 
         assertThat(completion.complete("You are a helpful assistant", "Is the sky blue?"))

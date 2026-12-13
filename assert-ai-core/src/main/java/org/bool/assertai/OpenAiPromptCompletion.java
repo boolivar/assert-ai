@@ -9,7 +9,7 @@ import java.util.NoSuchElementException;
 
 public class OpenAiPromptCompletion implements PromptCompletion {
 
-    private static final int DEFAULT_MAX_COMPLETION_TOKENS = 4096;
+    private static final long DEFAULT_MAX_COMPLETION_TOKENS = 4096;
 
     private final OpenAIClient client;
 
@@ -26,7 +26,7 @@ public class OpenAiPromptCompletion implements PromptCompletion {
             builder.apiKey(config.getApiKey());
         }
         String model = config.getModel().trim();
-        return config.getMaxCompletionTokens() != null && config.getMaxCompletionTokens() > 0
+        return config.getMaxCompletionTokens() != null
             ? new OpenAiPromptCompletion(builder.build(), model, config.getMaxCompletionTokens())
             : new OpenAiPromptCompletion(builder.build(), model);
     }
@@ -43,17 +43,18 @@ public class OpenAiPromptCompletion implements PromptCompletion {
 
     @Override
     public String complete(String systemPrompt, String input) {
-        ChatCompletionCreateParams request = ChatCompletionCreateParams.builder()
+        ChatCompletionCreateParams.Builder builder = ChatCompletionCreateParams.builder()
             .addSystemMessage(systemPrompt)
             .addUserMessage(input)
             .model(model)
-            .maxCompletionTokens(maxCompletionTokens)
-            .temperature(0)
-            .build();
+            .temperature(0);
+        if (maxCompletionTokens > 0) {
+            builder.maxCompletionTokens(maxCompletionTokens);
+        }
 
         ChatCompletion response = client.chat()
             .completions()
-            .create(request);
+            .create(builder.build());
 
         return response.choices().get(0)
             .message()
