@@ -128,6 +128,7 @@ The static assertions use `AssertAiConfig.SYSTEM`, loaded once. Each setting tak
 | `assert-ai.url` | `ASSERT_AI_URL` | `url` | Required API base URL |
 | `assert-ai.apiKey` | `ASSERT_AI_APIKEY` | — | Endpoint credential |
 | `assert-ai.systemPrompt` | `ASSERT_AI_SYSTEMPROMPT` | `systemPrompt` | Replaces the built-in evaluator instructions. Ask for a one-word `Yes` or `No` verdict. |
+| `assert-ai.maxCompletionTokens` | `ASSERT_AI_MAXCOMPLETIONTOKENS` | `maxCompletionTokens` | Maximum completion tokens per evaluation. Defaults to `4096`. Set to `0` or a negative integer to omit the limit and use the endpoint's default. |
 
 For example, set `-Dassert-ai.model=another-model-id` on the test JVM to try a different evaluator at the configured URL.
 
@@ -151,7 +152,7 @@ judge.assertAiThat(reply)
     .satisfies("Does this reply tell the customer how long they have to return an order?\n{actual}");
 ```
 
-Use `AssertAiConfig.builder()` to start with an empty configuration. Its builder accepts `model(...)`, `url(...)`, `apiKey(...)`, and `systemPrompt(...)`.
+Use `AssertAiConfig.builder()` to start with an empty configuration. Its builder accepts `model(...)`, `url(...)`, `apiKey(...)`, `systemPrompt(...)`, and `maxCompletionTokens(...)`.
 
 ## Model limitations
 
