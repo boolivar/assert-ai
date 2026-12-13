@@ -4,6 +4,8 @@ import com.openai.client.OpenAIClient;
 import com.openai.models.chat.completions.ChatCompletion;
 import com.openai.models.chat.completions.ChatCompletionCreateParams;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.List;
 import java.util.Optional;
@@ -19,29 +21,39 @@ class OpenAiPromptCompletionTest {
 
     private final OpenAIClient client = mock(OpenAIClient.class, RETURNS_DEEP_STUBS);
 
-    private final OpenAiPromptCompletion completion = new OpenAiPromptCompletion(client, "gpt5");
-
     @Test
     void testDefault() {
         assertThat(PromptCompletion.ofConfig(AssertAiConfig.builder().model("T-100").apiKey("Connor").build()))
             .isInstanceOf(OpenAiPromptCompletion.class);
     }
 
-    @Test
-    void testCompletion() {
+    @CsvSource({
+        ",4096",
+        "8192,8192",
+        "0,",
+        "-1,"
+    })
+    @ParameterizedTest
+    void testCompletion(Long cfgMaxTokens, Long expectedMaxTokens) {
         var request = ChatCompletionCreateParams.builder()
             .addSystemMessage("You are a helpful assistant")
             .addUserMessage("Is the sky blue?")
             .model("gpt5")
-            .temperature(0)
-            .build();
+            .temperature(0);
+        if (expectedMaxTokens != null) {
+            request.maxCompletionTokens(expectedMaxTokens);
+        }
 
-        given(client.chat().completions().create(request))
+        given(client.chat().completions().create(request.build()))
             .willReturn(response);
         given(response.choices())
             .willReturn(List.of(choice));
         given(choice.message().content())
             .willReturn(Optional.of("Yes"));
+
+        OpenAiPromptCompletion completion = cfgMaxTokens != null
+            ? new OpenAiPromptCompletion(client, "gpt5", cfgMaxTokens)
+            : new OpenAiPromptCompletion(client, "gpt5");
 
         assertThat(completion.complete("You are a helpful assistant", "Is the sky blue?"))
             .isEqualTo("Yes");

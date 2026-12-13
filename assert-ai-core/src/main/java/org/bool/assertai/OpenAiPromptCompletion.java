@@ -9,9 +9,13 @@ import java.util.NoSuchElementException;
 
 public class OpenAiPromptCompletion implements PromptCompletion {
 
+    private static final long DEFAULT_MAX_COMPLETION_TOKENS = 4096;
+
     private final OpenAIClient client;
 
     private final String model;
+
+    private final long maxCompletionTokens;
 
     public static OpenAiPromptCompletion ofConfig(AssertAiConfig config) {
         OpenAIOkHttpClient.Builder builder = OpenAIOkHttpClient.builder().fromEnv();
@@ -21,26 +25,36 @@ public class OpenAiPromptCompletion implements PromptCompletion {
         if (config.getApiKey() != null) {
             builder.apiKey(config.getApiKey());
         }
-        return new OpenAiPromptCompletion(builder.build(), config.getModel().trim());
+        String model = config.getModel().trim();
+        return config.getMaxCompletionTokens() != null
+            ? new OpenAiPromptCompletion(builder.build(), model, config.getMaxCompletionTokens())
+            : new OpenAiPromptCompletion(builder.build(), model);
     }
 
     public OpenAiPromptCompletion(OpenAIClient client, String model) {
+        this(client, model, DEFAULT_MAX_COMPLETION_TOKENS);
+    }
+
+    public OpenAiPromptCompletion(OpenAIClient client, String model, long maxCompletionTokens) {
         this.client = client;
         this.model = model;
+        this.maxCompletionTokens = maxCompletionTokens;
     }
 
     @Override
     public String complete(String systemPrompt, String input) {
-        ChatCompletionCreateParams request = ChatCompletionCreateParams.builder()
+        ChatCompletionCreateParams.Builder builder = ChatCompletionCreateParams.builder()
             .addSystemMessage(systemPrompt)
             .addUserMessage(input)
             .model(model)
-            .temperature(0)
-            .build();
+            .temperature(0);
+        if (maxCompletionTokens > 0) {
+            builder.maxCompletionTokens(maxCompletionTokens);
+        }
 
         ChatCompletion response = client.chat()
             .completions()
-            .create(request);
+            .create(builder.build());
 
         return response.choices().get(0)
             .message()
