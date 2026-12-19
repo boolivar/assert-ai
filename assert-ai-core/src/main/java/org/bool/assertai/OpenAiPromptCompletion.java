@@ -56,8 +56,8 @@ public class OpenAiPromptCompletion implements PromptCompletion {
             .completions()
             .create(builder.build());
 
-        return response.choices().get(0)
-            .message()
+        return response.choicesOrThrow().get(0)
+            .messageOrThrow()
             .content()
             .orElseThrow(() -> new NoSuchElementException("No response from the model"));
     }
