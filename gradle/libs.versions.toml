@@ -14,7 +14,7 @@ openai-java = "5.2.0"
 pmd = "7.29.0"
 sonatypePublish-plugin = "0.1.0"
 sonarqube-plugin = "7.6.0.18749"
-spotbugs-plugin = "6.5.13"
+spotbugs-plugin = "6.5.15"
 testcontainers = "2.0.5"
 
 [plugins]
