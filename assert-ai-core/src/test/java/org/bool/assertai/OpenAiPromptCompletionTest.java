@@ -46,9 +46,9 @@ class OpenAiPromptCompletionTest {
 
         given(client.chat().completions().create(request.build()))
             .willReturn(response);
-        given(response.choices())
+        given(response.choicesOrThrow())
             .willReturn(List.of(choice));
-        given(choice.message().content())
+        given(choice.messageOrThrow().content())
             .willReturn(Optional.of("Yes"));
 
         OpenAiPromptCompletion completion = cfgMaxTokens != null
