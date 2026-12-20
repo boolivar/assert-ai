@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.2.0](https://github.com/boolivar/assert-ai/compare/0.1.0...0.2.0) (2026-12-20)
+
+
+### Features
+
+* AssertAiConfig - maxCompletionTokens ([#22](https://github.com/boolivar/assert-ai/issues/22)) ([7b795ee](https://github.com/boolivar/assert-ai/commit/7b795ee153eb7bd7bbbf7a89a0cc500f89bb8a8e))
+* PromptCompletion interface ([#17](https://github.com/boolivar/assert-ai/issues/17)) ([6ea46d6](https://github.com/boolivar/assert-ai/commit/6ea46d649c305e03c52771dc72c511f6390dd660))
+
+
+### Bug Fixes
+
+* migrate to OpenAI Java 5.2.0 ([#27](https://github.com/boolivar/assert-ai/issues/27)) ([#28](https://github.com/boolivar/assert-ai/issues/28)) ([4cca39e](https://github.com/boolivar/assert-ai/commit/4cca39e69ff0fd278718441d9fe1237e7d9ea3fc))
+* OpenAiPromptCompletion - OPENAI env fallback ([#21](https://github.com/boolivar/assert-ai/issues/21)) ([5a0f48b](https://github.com/boolivar/assert-ai/commit/5a0f48b24b0530c2ec8fbacbe76bbe1eddc3f9cc))
+* skip junixsocket-core artifact resolution ([#18](https://github.com/boolivar/assert-ai/issues/18)) ([a551a98](https://github.com/boolivar/assert-ai/commit/a551a983c1c2ccad2bc3b17b5e3b9029e206c6d0))
+
 ## 0.1.0 (2026-11-28)
 
 
