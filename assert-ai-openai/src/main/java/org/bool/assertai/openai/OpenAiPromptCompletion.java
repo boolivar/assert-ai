@@ -1,4 +1,7 @@
-package org.bool.assertai;
+package org.bool.assertai.openai;
+
+import org.bool.assertai.AssertAiConfig;
+import org.bool.assertai.PromptCompletion;
 
 import com.openai.client.OpenAIClient;
 import com.openai.client.okhttp.OpenAIOkHttpClient;

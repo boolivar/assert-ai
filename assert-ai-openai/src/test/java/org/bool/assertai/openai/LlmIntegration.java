@@ -1,4 +1,7 @@
-package org.bool.assertai;
+package org.bool.assertai.openai;
+
+import org.bool.assertai.AiAssert;
+import org.bool.assertai.AssertAiConfig;
 
 import org.junit.jupiter.api.Tag;
 import org.testcontainers.containers.Container;

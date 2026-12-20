@@ -9,10 +9,13 @@ public final class AiAssertions {
 
     public static AiAssertionFactory withConfig(AssertAiConfig config) {
         PromptCompletion completion = PromptCompletion.ofConfig(config);
-        DefaultAssertionEvaluator assertionEvaluator = config.getSystemPrompt() != null
-            ? new DefaultAssertionEvaluator(completion, config.getSystemPrompt())
-            : new DefaultAssertionEvaluator(completion);
-        return withAssertionEvaluator(assertionEvaluator);
+        return config.getSystemPrompt() != null
+            ? withPromptCompletion(completion)
+            : withAssertionEvaluator(new DefaultAssertionEvaluator(completion, config.getSystemPrompt()));
+    }
+
+    public static AiAssertionFactory withPromptCompletion(PromptCompletion completion) {
+        return withAssertionEvaluator(new DefaultAssertionEvaluator(completion));
     }
 
     public static AiAssertionFactory withAssertionEvaluator(AiAssertionEvaluator evaluator) {

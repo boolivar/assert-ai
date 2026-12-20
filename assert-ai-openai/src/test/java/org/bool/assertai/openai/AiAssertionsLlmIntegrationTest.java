@@ -1,4 +1,6 @@
-package org.bool.assertai;
+package org.bool.assertai.openai;
+
+import org.bool.assertai.AiAssert;
 
 import org.junit.jupiter.api.Test;
 
